@@ -13,7 +13,7 @@ const pick=()=>tone(660,0,.1), drop=()=>tone(440,0,.15,'triangle'), chime=()=>[8
 /* ฉาก และข้อความขึ้นทีละคำ */
 async function go(bg='plaid'){scene.classList.remove('on');await sleep(1200);scene.innerHTML='';document.body.className=bg;requestAnimationFrame(()=>scene.classList.add('on'))}
 function say(parent,text,cls=''){const p=el(cls,'',parent,'p');const words=window.Intl&&Intl.Segmenter?[...new Intl.Segmenter('th',{granularity:'word'}).segment(text)].map(s=>s.segment):text.split(/(\s)/);words.forEach((w,i)=>{const s=el('w','',p,'span');s.textContent=w;s.style.animationDelay=i*.18+'s'});return p}
-function hold(ms){return new Promise(res=>{const end=()=>{clearTimeout(t);scene.removeEventListener('click',end);res()};const t=setTimeout(end,ms);setTimeout(()=>scene.addEventListener('click',end),800)})}
+function hold(ms){return new Promise(res=>{const end=()=>{clearTimeout(t);scene.removeEventListener('click',end);res()};const t=setTimeout(end,ms);scene.addEventListener('click',end,{once:true})})}
 const gift=(cls='')=>el('abs gift '+cls,'<svg viewBox="0 0 100 100"><path fill="#e5534b" d="M14 45h72v48H14zM8 30h84v17H8z"/><path fill="#eee" d="M43 30h14v63H43z"/><path fill="none" stroke="#e5534b" stroke-width="7" d="M50 30C20 30 25 5 40 12s10 18 10 18 0-11 10-18 20 18-10 18"/></svg>');
 function bubble(tag){const b=el('abs box low');if(tag){el('tag','',b).textContent=userName}return b}
 function ribbons(){for(let i=0;i<150;i++){const r=el('rib','',document.body);r.style.cssText=`left:${rand(0,100)}vw;background:hsl(${rand(0,360)} 85% 60%);animation-delay:${rand(0,1.5)}s`;setTimeout(()=>r.remove(),5200)}}
@@ -165,7 +165,6 @@ const CAT_NAP=`<svg class="nap" viewBox="0 0 200 220">
 
 function addFriends(){
   const cat=el('cat',CAT_SIT+CAT_NAP+'<span>เหมียว~</span>');
-  el('basket','<div>🍎🍇🍊<br>🍌🍓🍐</div><i></i>');
   (async()=>{
     for(;;){
       cat.className='cat'; await sleep(8000);
@@ -186,12 +185,10 @@ async function story(){
   const choice=await new Promise(res=>['หยิบขึ้นมาเปิด','ปล่อยไว้'].forEach((t,i)=>el('',t,b,'button').onclick=()=>{pick();res(i)}));
   await go(); gift();
   say(bubble(),choice?'คุณปล่อยมันไว้ แต่ไม่ทันไรก็มีบางอย่างพุ่งออกมา...':'คุณเลือกที่จะหยิบขึ้นมา และเปิดดูข้างในนั้นคุณเห็น...');
-  await sleep(10000); fanfare(); ribbons(); await sleep(4000);
-  await sleep(10000); fanfare(); ribbons(); await sleep(4000);
-
+  fanfare(); ribbons();
   const box=scene.querySelector('.gift');
-  box.classList.add('wiggle'); box.style.cursor='pointer';
-  await new Promise(r=>box.onclick=r); chime();
+  box.classList.add('wiggle');
+  await hold(300000); chime();
 
   await go(); scene.append(cake);
   const card=el('card','แต่งเค้กนี้<br><small>จาก ที่รักของคุณ</small>',cake);
@@ -208,14 +205,14 @@ async function story(){
   let m=say(scene,'หลับตาลง และขอพรในวันเกิดของคุณ','abs box msg');
   await hold(600000);
   const next=async(text)=>{m.classList.add('out');await sleep(2000);m.remove();chime();m=say(scene,text,'abs box msg')};
-  await next('สุขสันวันเกิดนะคนเก่ง'); await sleep(10000);
-  await next('โตขึ้นอีกปีแล้วนะ'); await sleep(20000);
+  await next('สุขสันวันเกิดนะคนเก่ง'); await hold(10000);
+  await next('โตขึ้นอีกปีแล้วนะ'); await hold(20000);
   await next('เก่งมากที่เดินทางมาไกลขนาดนี้ ไม่ว่าคำขอของคุณจะเป็นอะไรเราอยากจะอวยพรให้เธอ..');
   const photoFiles=['1.jpg','2.jpg','3.png','4.png','5.png','6.jpg'];
   const photos=[[6,20],[9,46],[24,70],[65,70],[80,46],[83,20]].map(([x,y],i)=>{const p=el('photo',`รูป ${i+1}<img src="images/${photoFiles[i]}" alt="" onerror="this.remove()">`);p.style.cssText=`left:${x}%;top:${y}%`;p.animate({opacity:[0,1]},{duration:2000,delay:i*2500,fill:'both'});return p});
   await hold(300000);
   photos.forEach(p=>p.animate({opacity:0},{duration:1500,fill:'forwards'}).finished.then(()=>p.remove()));
-  await next('ขอให้คำขอของเธอเป็นจริง..'); addFriends(); await sleep(60000);
+  await next('ขอให้คำขอของเธอเป็นจริง..'); addFriends(); await hold(60000);
   m.classList.add('out');
 }
 

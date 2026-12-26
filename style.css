@@ -68,8 +68,3 @@ button{background:#eb5c74;color:#000;font-weight:600}
 @keyframes breathe{50%{transform:scaleY(1.05)}}
 .cat span{position:absolute;top:-30px;right:0;background:#DAAAA4;padding:2px 14px;border-radius:20px;opacity:0;transition:opacity .3s}
 .cat.talk span{opacity:1}
-
-.basket{position:absolute;left:calc(50% + 265px);bottom:3vh;width:170px;text-align:center;z-index:4;animation:in 1.5s both}
-.basket div{font-size:42px;line-height:.95;margin-bottom:-12px}
-.basket i{display:block;height:65px;border-radius:6px 6px 45px 45px;border-top:10px solid #7a4a24;
-  background:repeating-linear-gradient(90deg,#b77b43 0 12px,#985f30 12px 18px)}
