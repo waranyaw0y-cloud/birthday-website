@@ -154,7 +154,8 @@ async function story(){
   await next('สุขสันวันเกิดนะคนเก่ง'); await sleep(10000);
   await next('โตขึ้นอีกปีแล้วนะ'); await sleep(20000);
   await next('เก่งมากที่เดินทางมาไกลขนาดนี้ ไม่ว่าคำขอของคุณจะเป็นอะไรเราอยากจะอวยพรให้เธอ..');
-  const photos=[[6,20],[9,46],[24,70],[65,70],[80,46],[83,20]].map(([x,y],i)=>{const p=el('photo',`รูป ${i+1}<img src="images/${i+1}.jpg" alt="" onerror="this.remove()">`);p.style.cssText=`left:${x}%;top:${y}%`;p.animate({opacity:[0,1]},{duration:2000,delay:i*2500,fill:'both'});return p});
+  const photoFiles=['1.jpg','2.jpg','3.png','4.png','5.png','6.jpg'];
+  const photos=[[6,20],[9,46],[24,70],[65,70],[80,46],[83,20]].map(([x,y],i)=>{const p=el('photo',`รูป ${i+1}<img src="images/${photoFiles[i]}" alt="" onerror="this.remove()">`);p.style.cssText=`left:${x}%;top:${y}%`;p.animate({opacity:[0,1]},{duration:2000,delay:i*2500,fill:'both'});return p});
   await hold(300000);
   photos.forEach(p=>p.animate({opacity:0},{duration:1500,fill:'forwards'}).finished.then(()=>p.remove()));
   await next('ขอให้คำขอของเธอเป็นจริง..'); await sleep(60000);

@@ -39,10 +39,10 @@ button{font:inherit;background:#8d8d8d;border:0;border-radius:30px;padding:8px 2
 
 /* ธีมสี */
 body{color:#000}
-.box,.card,.hint,.photo{background:#DAAAA4;color:#000}
+.box,.card,.hint,.photo{background:#ef9cae;color:#000}
 .hint{padding:6px 14px;border-radius:20px}
 input{background:#F5E6D7}
-button{background:#F099A8;color:#000;font-weight:600}
+button{background:#eb5c74;color:#000;font-weight:600}
 .plaid{--a:rgba(185,135,100,.35);--b:rgba(95,55,35,.4);background:#F5E6D7 repeating-linear-gradient(0deg,var(--a) 0 40px,transparent 40px 80px,var(--b) 80px 120px,transparent 120px 160px)}
 .plaid{background-image:repeating-linear-gradient(0deg,var(--a) 0 40px,transparent 40px 80px,var(--b) 80px 120px,transparent 120px 160px),repeating-linear-gradient(90deg,var(--a) 0 40px,transparent 40px 80px,var(--b) 80px 120px,transparent 120px 160px)}
 .night{background:#000}
