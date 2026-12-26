@@ -36,3 +36,23 @@ button{font:inherit;background:#8d8d8d;border:0;border-radius:30px;padding:8px 2
 .rib{position:fixed;top:-30px;width:9px;height:24px;animation:fall 3.5s linear forwards;z-index:8}
 @keyframes fall{to{transform:translateY(110vh) rotate(900deg)}}
 @media(max-height:700px){.cake{scale:.75;transform-origin:bottom}}
+
+/* ธีมสี */
+body{color:#000}
+.box,.card,.hint,.photo{background:#DAAAA4;color:#000}
+.hint{padding:6px 14px;border-radius:20px}
+input{background:#F5E6D7}
+button{background:#F099A8;color:#000;font-weight:600}
+.plaid{--a:rgba(185,135,100,.35);--b:rgba(95,55,35,.4);background:#F5E6D7 repeating-linear-gradient(0deg,var(--a) 0 40px,transparent 40px 80px,var(--b) 80px 120px,transparent 120px 160px)}
+.plaid{background-image:repeating-linear-gradient(0deg,var(--a) 0 40px,transparent 40px 80px,var(--b) 80px 120px,transparent 120px 160px),repeating-linear-gradient(90deg,var(--a) 0 40px,transparent 40px 80px,var(--b) 80px 120px,transparent 120px 160px)}
+.night{background:#000}
+.table{position:absolute;left:0;right:0;bottom:0;height:calc(8vh + 60px);background-color:#F5E6D7;background-image:repeating-linear-gradient(0deg,transparent 0 34px,rgba(125,80,50,.6) 34px 42px),repeating-linear-gradient(90deg,transparent 0 34px,rgba(125,80,50,.6) 34px 42px)}
+.lights{position:absolute;left:0;top:0;width:100%;height:13vh;pointer-events:none}
+.lights svg{width:100%;height:100%;overflow:visible;fill:none;stroke:#8a6a4a;stroke-width:2}
+.lights path{vector-effect:non-scaling-stroke}
+.bulb{position:absolute;width:13px;height:18px;translate:-50%;border-radius:50%;background:#ffd58a;box-shadow:0 0 14px 6px rgba(255,180,70,.65);animation:glow 1.5s ease-in-out infinite alternate}
+@keyframes glow{to{opacity:.6}}
+.msg{top:19vh}
+.slot{position:absolute;width:44px;height:44px;translate:-50% -50%;border:3px dashed #4C1511;border-radius:8px;background:#F099A8aa;z-index:3}
+.photo{animation:none}
+.slot[hidden]{display:none}
