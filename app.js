@@ -11,7 +11,7 @@ const fanfare=()=>[[523,0],[659,.18],[784,.36],[1047,.54,.9]].forEach(([f,t,d=.2
 const pick=()=>tone(660,0,.1), drop=()=>tone(440,0,.15,'triangle'), chime=()=>[880,1108,1318].forEach((f,i)=>tone(f,i*.12,.5));
 
 /* ฉาก และข้อความขึ้นทีละคำ */
-async function go(){scene.classList.remove('on');await sleep(1200);scene.innerHTML='';requestAnimationFrame(()=>scene.classList.add('on'))}
+async function go(bg='plaid'){scene.classList.remove('on');await sleep(1200);scene.innerHTML='';document.body.className=bg;requestAnimationFrame(()=>scene.classList.add('on'))}
 function say(parent,text,cls=''){const p=el(cls,'',parent,'p');const words=window.Intl&&Intl.Segmenter?[...new Intl.Segmenter('th',{granularity:'word'}).segment(text)].map(s=>s.segment):text.split(/(\s)/);words.forEach((w,i)=>{const s=el('w','',p,'span');s.textContent=w;s.style.animationDelay=i*.18+'s'});return p}
 function hold(ms){return new Promise(res=>{const end=()=>{clearTimeout(t);scene.removeEventListener('click',end);res()};const t=setTimeout(end,ms);setTimeout(()=>scene.addEventListener('click',end),800)})}
 const gift=(cls='')=>el('abs gift '+cls,'<svg viewBox="0 0 100 100"><path fill="#e5534b" d="M14 45h72v48H14zM8 30h84v17H8z"/><path fill="#eee" d="M43 30h14v63H43z"/><path fill="none" stroke="#e5534b" stroke-width="7" d="M50 30C20 30 25 5 40 12s10 18 10 18 0-11 10-18 20 18-10 18"/></svg>');
@@ -61,12 +61,15 @@ function track(){
 
 /* มินิเกม */
 const inRect=(x,y,r)=>x>r.left&&x<r.right&&y>r.top&&y<r.bottom;
-function play({items,speed,zone,max,title}){return new Promise(res=>{
+function play({items,speed,zone,title}){return new Promise(res=>{
   scene.append(cake);
   const hint=el('hint',title+' จีบมือค้าง = หยิบ, แบมือ = ปล่อย, กำมือค้าง = เสร็จ (เมาส์: กดลากแล้วปล่อย)');
   const status=el('', 'กรุณากดอนุญาตให้ใช้กล้อง',hint);
   const placed=[];
   const floats=items.map(it=>{const e=el('float',it.html);return{e,it,x:rand(80,innerWidth-80),y:rand(120,innerHeight*.6),a:rand(0,6.3),k:1,next:0}});
+  const spots=zone==='edge'?[...Array(8)].map((_,i)=>[210+180*Math.cos(i*Math.PI/4),60+50*Math.sin(i*Math.PI/4)]):zone==='center'?[[175,60],[245,60]]:[];
+  const slots=spots.map(([px,py])=>{const b=el('slot','',cake);b.style.left=px+'px';b.style.top=py+'px';return{b,px,py,item:null}});
+  const gap=(e,x,y)=>{const r=e.getBoundingClientRect();return Math.hypot(r.x+r.width/2-x,r.y+r.height/2-y)};
   let prev=performance.now(),alive=true;
   (function loop(now){if(!alive)return;const dt=Math.min((now-prev)/1000,.05);prev=now;
     floats.forEach(f=>{if(now>f.next){f.k=rand(.4,1.4);f.a+=rand(-1,1);f.next=now+rand(900,2500)}
@@ -77,26 +80,22 @@ function play({items,speed,zone,max,title}){return new Promise(res=>{
     requestAnimationFrame(loop)})(prev);
   const g=game={held:null,
     down(x,y){
-      const near=(px,py)=>Math.hypot(px-x,py-y)<65;
-      const old=placed.find(p=>{const r=p.e.getBoundingClientRect();return near(r.x+r.width/2,r.y+r.height/2)});
-      const f=!old&&floats.find(f=>near(f.x,f.y));
-      if(old){placed.splice(placed.indexOf(old),1);old.e.remove();g.held={it:old.it}}
-      else if(f)g.held={it:f.it};else return;
+      if(g.held)return;
+      const old=slots.filter(t=>t.item&&gap(t.item.e,x,y)<65).sort((p,q)=>gap(p.item.e,x,y)-gap(q.item.e,x,y))[0];
+      if(old){g.held={it:old.item.it,from:{x,y}};old.item.e.remove();old.item=null;old.b.hidden=false}
+      else{const f=floats.find(f=>Math.hypot(f.x-x,f.y-y)<65);if(!f)return;g.held={it:f.it}}
       g.held.e=el('float',g.held.it.html);pick();g.move(x,y);
     },
-    move(x,y){const h=g.held;if(!h)return;h.x=x;h.y=y;h.e.style.transform=`translate(${x}px,${y}px)`;
+    move(x,y){const h=g.held;if(!h)return;h.e.style.transform=`translate(${x}px,${y}px)`;
       const c=h.it.color;
-      if(c&&h.done!==c&&(inRect(x,y,cake.querySelector('.body').getBoundingClientRect())||inRect(x,y,topEl.getBoundingClientRect()))){h.done=c;cake.style.setProperty('--c',c);drop()}},
-    up(){const h=g.held;if(!h)return;g.held=null;h.e.remove();
-      if(!zone)return;
-      const r=topEl.getBoundingClientRect(),nx=(h.x-r.x)/r.width*2-1,ny=(h.y-r.y)/r.height*2-1,d=Math.hypot(nx,ny);
-      if(placed.length>=max)return;
-      let px,py;
-      if(zone==='edge'){if(d<.55||d>1.35)return;px=210+nx/d*180;py=60+ny/d*50}
-      else{if(d>.6)return;px=placed.some(p=>p.px===175)?245:175;py=60}
-      const e=el('deco',h.it.html,cake);e.style.left=px+'px';e.style.top=py+'px';e.style.zIndex=Math.round(py);
-      placed.push({e,it:h.it,px});drop()},
-    finish(){if(!alive)return;alive=false;game=null;if(g.held)g.held.e.remove();cursor.hidden=true;scene.onpointerdown=scene.onpointermove=scene.onpointerup=null;chime();res()}
+      if(c&&h.done!==c&&(inRect(x,y,cake.querySelector('.body').getBoundingClientRect())||inRect(x,y,topEl.getBoundingClientRect()))){h.done=c;cake.style.setProperty('--c',c);drop()}
+      if(h.from){if(Math.hypot(x-h.from.x,y-h.from.y)<90)return;h.from=null}
+      const t=slots.filter(t=>!t.item&&gap(t.b,x,y)<60).sort((p,q)=>gap(p.b,x,y)-gap(q.b,x,y))[0];
+      if(!t)return;
+      const e=el('deco',h.it.html,cake);e.style.left=t.px+'px';e.style.top=t.py+'px';e.style.zIndex=Math.round(t.py)+2;
+      t.item={e,it:h.it};t.b.hidden=true;h.e.remove();g.held=null;drop()},
+    up(){if(!g.held)return;g.held.e.remove();g.held=null},
+    finish(){if(!alive)return;alive=false;game=null;if(g.held)g.held.e.remove();slots.forEach(t=>t.b.remove());cursor.hidden=true;scene.onpointerdown=scene.onpointermove=scene.onpointerup=null;chime();res()}
   };
   scene.onpointerdown=e=>g.down(e.clientX,e.clientY);
   scene.onpointermove=e=>g.move(e.clientX,e.clientY);
@@ -111,6 +110,13 @@ const toppings=['🍓','🍬','🍫','🍒','🍉','🍊','🫐'].map(t=>({html:
 const candles=[['#e53935','#fff'],['#1e88e5','#fff'],['#43a047','#fdd835'],['#f48fb1','#f48fb1'],['#8e24aa','#fff']]
   .map(([a,b])=>({html:`<i class="candle" style="background:repeating-linear-gradient(45deg,${a} 0 8px,${b} 8px 14px)"></i>`}))
   .concat([...'0123456789'].map(n=>({html:`<b class="num" style="color:hsl(${n*36} 75% 55%)">${n}</b>`})));
+
+/* โต๊ะและไฟพวง */
+function decorate(){
+  el('table');
+  const l=el('lights','<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 0Q25 200 50 0Q75 200 100 0"/></svg>');
+  for(let a=0;a<2;a++)for(let i=1;i<12;i++){const t=i/12,b=el('bulb','',l);b.style.cssText=`left:${a*50+t*50}%;top:${400*t*(1-t)}%;animation-delay:${rand(0,2)}s`}
+}
 
 /* ลำดับเรื่อง */
 async function story(){
@@ -136,20 +142,21 @@ async function story(){
   await hold(300000);
 
   await go(); card.remove(); await play({title:'ปาดครีม:',items:bags,speed:90});
-  await go(); await play({title:'วางท็อปปิ้งรอบขอบ (สูงสุด 8 ชิ้น):',items:toppings,speed:250,zone:'edge',max:8});
-  await go(); await play({title:'ปักเทียนตรงกลาง (สูงสุด 2 อัน):',items:candles,speed:420,zone:'center',max:2});
+  await go(); await play({title:'วางท็อปปิ้งลงในช่องรอบขอบ:',items:toppings,speed:250,zone:'edge'});
+  await go(); await play({title:'ปักเทียนลงในช่องตรงกลาง:',items:candles,speed:420,zone:'center'});
 
   camOn=false; cam.srcObject?.getTracks().forEach(t=>t.stop()); cam.hidden=true;
   $('#song1').pause(); $('#song2').play().catch(()=>{});
-  await go(); scene.append(cake);
+  await go('night'); decorate(); scene.append(cake);
   let m=say(scene,'หลับตาลง และขอพรในวันเกิดของคุณ','abs box msg');
   await hold(600000);
   const next=async(text)=>{m.classList.add('out');await sleep(2000);m.remove();chime();m=say(scene,text,'abs box msg')};
   await next('สุขสันวันเกิดนะคนเก่ง'); await sleep(10000);
   await next('โตขึ้นอีกปีแล้วนะ'); await sleep(20000);
   await next('เก่งมากที่เดินทางมาไกลขนาดนี้ ไม่ว่าคำขอของคุณจะเป็นอะไรเราอยากจะอวยพรให้เธอ..');
-  [[6,14],[9,44],[24,70],[65,70],[80,44],[83,14]].forEach(([x,y],i)=>{const p=el('photo',`รูป ${i+1}<img src="images/${i+1}.jpg" alt="" onerror="this.remove()">`);p.style.cssText=`left:${x}%;top:${y}%;animation-delay:${3+i*3}s;z-index:3`});
-  await sleep(300000);
+  const photos=[[6,20],[9,46],[24,70],[65,70],[80,46],[83,20]].map(([x,y],i)=>{const p=el('photo',`รูป ${i+1}<img src="images/${i+1}.jpg" alt="" onerror="this.remove()">`);p.style.cssText=`left:${x}%;top:${y}%`;p.animate({opacity:[0,1]},{duration:2000,delay:i*2500,fill:'both'});return p});
+  await hold(300000);
+  photos.forEach(p=>p.animate({opacity:0},{duration:1500,fill:'forwards'}).finished.then(()=>p.remove()));
   await next('ขอให้คำขอของเธอเป็นจริง..'); await sleep(60000);
   m.classList.add('out');
 }
